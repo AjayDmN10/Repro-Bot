@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReproBot • Smart Issue Triage &amp; Verification</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --emerald: #10b981;
+      --emerald-soft: #ecfdf5;
+      --emerald-text: #065f46;
+      --amber: #f59e0b;
+      --amber-soft: #fffbeb;
+      --amber-text: #92400e;
+      --rose: #ef4444;
+      --rose-soft: #fef2f2;
+      --rose-text: #991b1b;
+      --violet: #8b5cf6;
+      --violet-soft: #f5f3ff;
+      --violet-text: #5b21b6;
+      --blue: #3b82f6;
+      --blue-soft: #eff6ff;
+      --blue-text: #1e40af;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -4px rgba(15, 23, 42, 0.03);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Navigation Bar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .navbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5, #06b6d4);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+    .brand-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+    .mode-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+    .icon-btn:hover { background: var(--surface-subtle); }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+
+    .hero {
+      text-align: center;
+      max-width: 780px;
+      margin: 0 auto 26px;
+    }
+    .hero h1 {
+      font-size: 2.1rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      margin-bottom: 8px;
+      color: #0f172a;
+    }
+    .hero p {
+      font-size: 1.02rem;
+      color: var(--text-muted);
+    }
+
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 960px) { .scenario-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 540px) { .scenario-grid { grid-template-columns: 1fr; } }
+
+    .sc-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 15px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: var(--shadow-sm);
+      font-family: inherit;
+    }
+    .sc-card:hover {
+      transform: translateY(-2px);
+      border-color: #cbd5e1;
+      box-shadow: var(--shadow-md);
+    }
+    .sc-card.active {
+      border-color: var(--primary);
+      background: #fafaff;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+    .sc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .sc-icon { font-size: 1.35rem; }
+    .sc-num {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .sc-title { font-size: 0.92rem; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+    .sc-sub { font-size: 0.78rem; color: var(--text-muted); }
+
+    /* Connected Repo Bar */
+    .repo-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+    .repo-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+    }
+    .repo-badge {
+      font-weight: 700;
+      color: #0f172a;
+      background: var(--surface-subtle);
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .repo-badge.custom {
+      background: var(--emerald-soft);
+      color: var(--emerald-text);
+      border-color: #a7f3d0;
+    }
+
+    /* Live GitHub Issues Strip */
+    .live-issues-box {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .live-issues-box.visible { display: block; }
+    .gh-issue-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .gh-issue-chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+    .gh-issue-chip:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Composer Ticket Card */
+    .composer-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 26px;
+    }
+    .hook-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: #4338ca;
+      background: var(--primary-soft);
+      padding: 6px 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+    .field-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .input-text, .input-area {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #fcfdff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .input-text:focus, .input-area:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+      background: #ffffff;
+    }
+    .input-area {
+      resize: vertical;
+      min-height: 86px;
+      margin-top: 4px;
+    }
+    .composer-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #4f46e5, #4338ca);
+      color: #ffffff;
+      border: none;
+      padding: 11px 22px;
+      border-radius: 11px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.3);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      font-family: inherit;
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(79, 70, 229, 0.38);
+    }
+    .btn-primary:disabled { opacity: 0.65; cursor: wait; }
+
+    /* Results Area */
+    .results-section { display: none; animation: fadeUp 0.35s ease forwards; }
+    .results-section.visible { display: block; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .outcome-banner {
+      border-radius: var(--radius-lg);
+      padding: 22px 26px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      border: 1px solid transparent;
+      box-shadow: var(--shadow-sm);
+    }
+    .tone-emerald { background: var(--emerald-soft); border-color: #a7f3d0; color: var(--emerald-text); }
+    .tone-rose    { background: var(--rose-soft);    border-color: #fecaca; color: var(--rose-text); }
+    .tone-amber   { background: var(--amber-soft);   border-color: #fde68a; color: var(--amber-text); }
+    .tone-violet  { background: var(--violet-soft);  border-color: #ddd6fe; color: var(--violet-text); }
+    .tone-blue    { background: var(--blue-soft);    border-color: #bfdbfe; color: var(--blue-text); }
+
+    .outcome-headline { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 4px; }
+    .outcome-takeaway { font-size: 0.95rem; opacity: 0.92; }
+    .label-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .gh-pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .phases-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 1024px) { .phases-grid { grid-template-columns: 1fr; } }
+
+    .phase-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .phase-card.status-done    { border-top: 4px solid var(--emerald); }
+    .phase-card.status-stopped { border-top: 4px solid var(--amber); background: #fffdf7; }
+    .phase-card.status-skipped { border-top: 4px solid #cbd5e1; background: #f8fafc; opacity: 0.78; }
+
+    .phase-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .phase-step-tag { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
+    .phase-badge { font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+    .badge-done    { background: var(--emerald-soft); color: var(--emerald-text); }
+    .badge-stopped { background: var(--amber-soft);   color: var(--amber-text); }
+    .badge-skipped { background: var(--surface-subtle); color: var(--text-muted); }
+
+    .phase-title { font-size: 0.98rem; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .phase-text { font-size: 0.86rem; color: #475569; line-height: 1.5; }
+
+    .reply-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+    }
+    .reply-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .bot-avatar {
+      width: 30px; height: 30px; border-radius: 8px;
+      background: var(--primary-soft); color: var(--primary);
+      display: flex; align-items: center; justify-content: center; font-size: 1rem;
+    }
+    .reply-body {
+      background: var(--surface-subtle);
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 0.94rem;
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* Technical Glass-Box Panel */
+    .tech-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .tech-tabs {
+      display: flex;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      gap: 6px;
+      overflow-x: auto;
+    }
+    .tech-tab {
+      border: none;
+      background: transparent;
+      padding: 13px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .tech-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .tech-body { padding: 22px 24px; }
+    .tech-pane { display: none; }
+    .tech-pane.active { display: block; }
+
+    .token-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tok {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+    .tok-neg { background: var(--rose-soft); color: var(--rose-text); border-color: #fecaca; font-weight: 700; }
+
+    .code-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      padding: 16px;
+      border-radius: 12px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      line-height: 1.55;
+      margin-top: 8px;
+    }
+
+    .sim-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.86rem; }
+    .sim-table th, .sim-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    .sim-table th { color: var(--text-muted); font-size: 0.76rem; text-transform: uppercase; }
+
+    .bar-track { height: 8px; background: var(--surface-subtle); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #4f46e5, #06b6d4); border-radius: 999px; }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 768px) { .two-col { grid-template-columns: 1fr; } }
+
+    /* Modal & Drawer */
+    .modal-backdrop, .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.4);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      display: none;
+    }
+    .modal-backdrop.open { display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .drawer-backdrop.open { display: flex; justify-content: flex-end; }
+
+    .modal {
+      width: 640px;
+      max-width: 96vw;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+    .drawer {
+      width: 440px;
+      max-width: 92vw;
+      background: var(--surface);
+      height: 100%;
+      padding: 24px;
+      overflow-y: auto;
+      box-shadow: -10px 0 30px rgba(0, 0, 0, 0.12);
+    }
+    .drawer-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .setting-group { margin-bottom: 18px; }
+    .setting-group label { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 600; margin-bottom: 6px; }
+    .setting-group input[type="range"] { width: 100%; }
+    .repo-pane { display: none; margin-top: 16px; }
+    .repo-pane.active { display: block; }
+    .status-msg { margin-top: 10px; font-size: 0.84rem; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <!-- Sticky Navigation -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <div class="brand">
+        <div class="brand-icon">⚡</div>
+        <span>ReproBot</span>
+        <span class="brand-tag">Smart Issue Assistant</span>
+      </div>
+
+      <div class="mode-switch" role="tablist">
+        <button id="btn-simple-mode" class="mode-btn active" onclick="setViewMode('simple')">
+          👤 Simple Story View
+        </button>
+        <button id="btn-tech-mode" class="mode-btn" onclick="setViewMode('tech')">
+          🔬 Technical Glass-Box
+        </button>
+      </div>
+
+      <button class="icon-btn" onclick="toggleDrawer(true)">
+        ⚙️ Settings &amp; Code
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Clean Hero -->
+    <section class="hero">
+      <h1>See how AI triages &amp; tests bug reports automatically.</h1>
+      <p>
+        Pick any built-in example—or connect <strong>any real GitHub repository or custom Python folder</strong>—to
+        watch ReproBot filter junk, spot duplicates by meaning, and test bugs safely in seconds.
+      </p>
+    </section>
+
+    <!-- 5 Interactive Scenarios -->
+    <div class="section-label">
+      <span>1. Choose a Real-Life Demo Scenario (1-Click)</span>
+      <span id="loading-indicator" style="display:none; color: var(--primary);">⏳ Running AI pipeline...</span>
+    </div>
+    <div class="scenario-grid" id="scenario-grid"></div>
+
+    <!-- Connected Repository Switcher Bar -->
+    <div class="repo-bar">
+      <div class="repo-info">
+        <span style="color: var(--text-muted); font-weight: 600;">Target Codebase:</span>
+        <span id="active-repo-badge" class="repo-badge">📁 demo_app/ (Built-in)</span>
+        <span id="active-repo-files-count" style="color: var(--text-muted); font-size: 0.82rem;">Loading files...</span>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="icon-btn" onclick="toggleRepoModal(true)">🔄 Switch Repo / Live Demo</button>
+      </div>
+    </div>
+
+    <!-- Live GitHub Issues Drawer (Only shown when a GitHub repo with issues is connected) -->
+    <div id="live-issues-box" class="live-issues-box">
+      <div style="font-size:0.82rem; font-weight:700; color:var(--text);">
+        🔗 Live Open Issues Fetched from GitHub (Click any issue to load &amp; test):
+      </div>
+      <div id="gh-issue-chips" class="gh-issue-chips"></div>
+    </div>
+
+    <!-- Ticket Composer -->
+    <section class="composer-card">
+      <div id="scenario-hook" class="hook-pill">
+        💡 Select any scenario above or enter your own bug report below.
+      </div>
+
+      <label class="field-label" for="issue-title">Issue Title (What the user wrote)</label>
+      <input id="issue-title" class="input-text" type="text" placeholder="Enter a bug title or message..." />
+
+      <div style="margin-top: 12px;">
+        <label class="field-label" for="issue-body">Issue Description / Details</label>
+        <textarea id="issue-body" class="input-area" placeholder="Add steps, error messages, or details..."></textarea>
+      </div>
+
+      <div class="composer-footer">
+        <span id="composer-target-note" style="font-size: 0.8rem; color: var(--text-muted);">
+          Runs locally against <strong>demo_app/</strong> inside an isolated 5s sandbox.
+        </span>
+        <button id="run-btn" class="btn-primary" onclick="runTriage()">
+          ✨ Analyze &amp; Test Issue
+        </button>
+      </div>
+    </section>
+
+    <!-- Results Section -->
+    <section id="results-section" class="results-section">
+      <div id="outcome-banner" class="outcome-banner tone-emerald">
+        <div>
+          <div id="outcome-headline" class="outcome-headline"></div>
+          <div id="outcome-takeaway" class="outcome-takeaway"></div>
+        </div>
+        <div id="outcome-labels" class="label-list"></div>
+      </div>
+
+      <!-- SIMPLE STORY VIEW -->
+      <div id="simple-view">
+        <div class="section-label">
+          <span>2. Step-by-Step Story (What ReproBot Did &amp; Why)</span>
+          <span style="font-weight: 500; text-transform: none;">Easy-to-explain 5-phase walkthrough</span>
+        </div>
+
+        <div id="phases-grid" class="phases-grid"></div>
+
+        <div class="reply-card">
+          <div class="reply-header">
+            <div class="bot-avatar">🤖</div>
+            <div>
+              <div style="font-weight: 700; font-size: 0.92rem;">ReproBot's Reply to the User</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">Posted automatically on GitHub</div>
+            </div>
+          </div>
+          <div id="simple-reply-body" class="reply-body"></div>
+        </div>
+      </div>
+
+      <!-- TECHNICAL GLASS-BOX VIEW -->
+      <div id="tech-view" style="display: none;">
+        <div class="section-label">
+          <span>Technical Glass-Box Deep Dive</span>
+          <span id="tech-transitions" style="font-family: var(--font-mono); font-size: 0.72rem; text-transform: none;"></span>
+        </div>
+
+        <div class="tech-panel">
+          <div class="tech-tabs">
+            <button class="tech-tab active" onclick="switchTechTab('nlp', this)">🔬 1. NLP &amp; Tokens</button>
+            <button class="tech-tab" onclick="switchTechTab('schema', this)">📋 2. Pydantic Schema</button>
+            <button class="tech-tab" onclick="switchTechTab('dup', this)">🔍 3. Hybrid Similarity</button>
+            <button class="tech-tab" onclick="switchTechTab('sandbox', this)">🧪 4. Sandbox &amp; NLI Critic</button>
+            <button class="tech-tab" onclick="switchTechTab('comment', this)">💬 5. Full GitHub Markdown</button>
+          </div>
+          <div class="tech-body">
+            <div id="pane-nlp" class="tech-pane active"></div>
+            <div id="pane-schema" class="tech-pane"></div>
+            <div id="pane-dup" class="tech-pane"></div>
+            <div id="pane-sandbox" class="tech-pane"></div>
+            <div id="pane-comment" class="tech-pane"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Switch Repository / Live Demo Modal -->
+  <div id="repo-modal-backdrop" class="modal-backdrop" onclick="if(event.target===this) toggleRepoModal(false)">
+    <div class="modal">
+      <div class="drawer-head">
+        <h3 style="font-size: 1.1rem; font-weight: 800;">🔄 Connect Any Repository (Live Demo)</h3>
+        <button class="icon-btn" onclick="toggleRepoModal(false)">✕ Close</button>
+      </div>
+      <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px;">
+        Show evaluators that ReproBot is not limited to built-in examples—connect a live GitHub repo, any local folder, or write a custom buggy module on the spot!
+      </p>
+
+      <div class="tech-tabs" style="border-radius: 10px; border: 1px solid var(--border);">
+        <button class="tech-tab active" onclick="switchRepoTab('github', this)">🔗 Live GitHub Repo</button>
+        <button class="tech-tab" onclick="switchRepoTab('local', this)">📂 Local Folder</button>
+        <button class="tech-tab" onclick="switchRepoTab('playground', this)">✍️ Write Live Code</button>
+        <button class="tech-tab" onclick="switchRepoTab('default', this)">📁 Built-in Demo</button>
+      </div>
+
+      <!-- Tab 1: GitHub URL -->
+      <div id="rpane-github" class="repo-pane active">
+        <label class="field-label">Public GitHub Repository URL</label>
+        <input id="gh-url-input" class="input-text" type="text" placeholder="https://github.com/owner/repo" />
+        <p style="font-size:0.78rem; color:var(--text-muted); margin-top:6px;">
+          Clones the repository locally via Git, inspects its Python files via MCP, and fetches real open issues from GitHub!
+        </p>
+        <button class="btn-primary" style="margin-top:12px;" onclick="connectGitHub()">🔗 Clone &amp; Fetch Live Issues</button>
+      </div>
+
+      <!-- Tab 2: Local Folder -->
+      <div id="rpane-local" class="repo-pane">
+        <label class="field-label">Local Folder Path on This Computer</label>
+        <input id="local-path-input" class="input-text" type="text" placeholder="/Users/yourname/projects/my_python_app" />
+        <p style="font-size:0.78rem; color:var(--text-muted); margin-top:6px;">
+          ReproBot will inspect all <code>.py</code> modules in that folder safely (read-only) using AST + MCP.
+        </p>
+        <button class="btn-primary" style="margin-top:12px;" onclick="connectLocal()">📂 Connect Local Folder</button>
+      </div>
+
+      <!-- Tab 3: Live Custom Bug Playground -->
+      <div id="rpane-playground" class="repo-pane">
+        <label class="field-label">Module Filename (e.g., bank_account.py)</label>
+        <input id="pg-filename" class="input-text" type="text" value="bank_account.py" />
+        <label class="field-label" style="margin-top:10px;">Python Code (Write or paste any buggy function live!)</label>
+        <textarea id="pg-code" class="input-area" style="font-family: var(--font-mono); font-size:0.82rem; min-height:140px;">def withdraw(balance: float, amount: float) -> float:
+    """Withdraws money from account. Bug: allows negative balance!"""
+    return balance - amount</textarea>
+        <button class="btn-primary" style="margin-top:12px;" onclick="connectPlayground()">✨ Save Code &amp; Auto-Fill Test Bug</button>
+      </div>
+
+      <!-- Tab 4: Reset to Built-in -->
+      <div id="rpane-default" class="repo-pane">
+        <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:12px;">
+          Switch back to the built-in <code>demo_app/</code> repository (used by the 5 quick-fill viva scenarios).
+        </p>
+        <button class="btn-primary" onclick="resetToDefault()">📁 Reset to demo_app/</button>
+      </div>
+
+      <div id="repo-modal-status" class="status-msg"></div>
+    </div>
+  </div>
+
+  <!-- Settings & Codebase Slide-over Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop" onclick="if(event.target===this) toggleDrawer(false)">
+    <div class="drawer">
+      <div class="drawer-head">
+        <h3 style="font-size: 1.05rem; font-weight: 700;">⚙️ Engine Settings &amp; Codebase</h3>
+        <button class="icon-btn" onclick="toggleDrawer(false)">✕ Close</button>
+      </div>
+
+      <div class="setting-group">
+        <label>Duplicate Threshold (&tau;) <span id="val-tau">0.78</span></label>
+        <input id="cfg-tau" type="range" min="0.50" max="0.95" step="0.01" value="0.78"
+               oninput="document.getElementById('val-tau').textContent = parseFloat(this.value).toFixed(2)" />
+      </div>
+
+      <div class="setting-group">
+        <label>Semantic Weight (&alpha;) <span id="val-alpha">0.65</span></label>
+        <input id="cfg-alpha" type="range" min="0.00" max="1.00" step="0.05" value="0.65"
+               oninput="document.getElementById('val-alpha').textContent = parseFloat(this.value).toFixed(2)" />
+      </div>
+
+      <div class="setting-group">
+        <label>Max Self-Correction Retries <span id="val-retries">3</span></label>
+        <input id="cfg-retries" type="range" min="1" max="5" step="1" value="3"
+               oninput="document.getElementById('val-retries').textContent = this.value" />
+      </div>
+
+      <div class="setting-group">
+        <label>Optional Gemini API Key (For arbitrary GitHub repos)</label>
+        <input id="cfg-apikey" class="input-text" type="password" placeholder="Optional: AI key for complex external repos" />
+      </div>
+
+      <hr style="border: 0; border-top: 1px solid var(--border); margin: 20px 0;" />
+      <h4 style="font-size: 0.9rem; font-weight: 700; margin-bottom: 10px;">📂 Connected Repo Files (MCP Read-Only)</h4>
+      <select id="repo-select" class="input-text" onchange="renderRepoCode()" style="margin-bottom: 10px;"></select>
+      <pre id="repo-code" class="code-box" style="max-height: 300px;"></pre>
+    </div>
+  </div>
+
+  <script>
+    let scenarios = [];
+    let repoFiles = [];
+    let currentView = "simple";
+    let activeScenarioId = "confirmed";
+    let activeRepo = {
+      repo_root: null,
+      is_custom: false,
+      label: "demo_app/ (Built-in)"
+    };
+    let liveIssues = [];
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatSimpleMarkdown(text) {
+      return escapeHtml(text)
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/`([^`]+)`/g, "<code style='background:#e2e8f0;padding:2px 6px;border-radius:5px;font-family:var(--font-mono);font-size:0.85em;'>$1</code>");
+    }
+
+    async function init() {
+      const scRes = await fetch("/api/scenarios").then(r => r.json());
+      scenarios = scRes.scenarios || [];
+      renderScenarios();
+      await refreshRepoFiles();
+      selectScenario("confirmed", true);
+    }
+
+    async function refreshRepoFiles() {
+      const url = activeRepo.repo_root
+        ? `/api/repo-files?repo_root=${encodeURIComponent(activeRepo.repo_root)}`
+        : "/api/repo-files";
+      const data = await fetch(url).then(r => r.json());
+      repoFiles = data.files || [];
+      document.getElementById("active-repo-files-count").textContent = `${data.total_files || repoFiles.length} Python file(s) inspected`;
+
+      const badge = document.getElementById("active-repo-badge");
+      badge.textContent = (activeRepo.is_custom ? "🔗 " : "📁 ") + activeRepo.label;
+      badge.classList.toggle("custom", activeRepo.is_custom);
+
+      document.getElementById("composer-target-note").innerHTML =
+        `Runs locally against <strong>${escapeHtml(activeRepo.label)}</strong> inside an isolated 5s sandbox.`;
+
+      populateRepoSelect();
+    }
+
+    function renderScenarios() {
+      const grid = document.getElementById("scenario-grid");
+      grid.innerHTML = scenarios.map(sc => `
+        <button class="sc-card ${sc.id === activeScenarioId ? "active" : ""}"
+                onclick="selectScenario('${sc.id}', true)">
+          <div class="sc-top">
+            <span class="sc-icon">${sc.icon}</span>
+            <span class="sc-num">Case ${sc.number}</span>
+          </div>
+          <div class="sc-title">${escapeHtml(sc.short_title)}</div>
+          <div class="sc-sub">${escapeHtml(sc.subtitle)}</div>
+        </button>
+      `).join("");
+    }
+
+    async function selectScenario(id, autoRun = false) {
+      // Built-in scenarios target demo_app/
+      if (activeRepo.is_custom) {
+        activeRepo = { repo_root: null, is_custom: false, label: "demo_app/ (Built-in)" };
+        document.getElementById("live-issues-box").classList.remove("visible");
+        await refreshRepoFiles();
+      }
+      activeScenarioId = id;
+      const sc = scenarios.find(s => s.id === id);
+      if (!sc) return;
+      renderScenarios();
+      document.getElementById("issue-title").value = sc.title;
+      document.getElementById("issue-body").value = sc.body;
+      document.getElementById("scenario-hook").textContent = "💡 " + sc.non_tech_hook;
+      if (autoRun) {
+        runTriage();
+      }
+    }
+
+    function setViewMode(mode) {
+      currentView = mode;
+      document.getElementById("btn-simple-mode").classList.toggle("active", mode === "simple");
+      document.getElementById("btn-tech-mode").classList.toggle("active", mode === "tech");
+      document.getElementById("simple-view").style.display = mode === "simple" ? "block" : "none";
+      document.getElementById("tech-view").style.display = mode === "tech" ? "block" : "none";
+    }
+
+    function switchTechTab(paneId, btnEl) {
+      document.querySelectorAll(".tech-panel .tech-tab").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tech-pane").forEach(p => p.classList.remove("active"));
+      btnEl.classList.add("active");
+      document.getElementById("pane-" + paneId).classList.add("active");
+    }
+
+    function switchRepoTab(paneId, btnEl) {
+      document.querySelectorAll(".modal .tech-tab").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".repo-pane").forEach(p => p.classList.remove("active"));
+      btnEl.classList.add("active");
+      document.getElementById("rpane-" + paneId).classList.add("active");
+      document.getElementById("repo-modal-status").textContent = "";
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById("drawer-backdrop").classList.toggle("open", open);
+    }
+
+    function toggleRepoModal(open) {
+      document.getElementById("repo-modal-backdrop").classList.toggle("open", open);
+      if (open) document.getElementById("repo-modal-status").textContent = "";
+    }
+
+    function setModalStatus(msg, isErr = false) {
+      const el = document.getElementById("repo-modal-status");
+      el.style.color = isErr ? "var(--rose)" : "var(--emerald-text)";
+      el.textContent = msg;
+    }
+
+    async function connectGitHub() {
+      const url = document.getElementById("gh-url-input").value.trim();
+      if (!url) return setModalStatus("Please enter a GitHub URL.", true);
+      setModalStatus("⏳ Cloning repository & fetching live issues...");
+      try {
+        const res = await fetch("/api/repo/github", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Failed to connect GitHub repo");
+
+        activeRepo = { repo_root: data.repo_root, is_custom: true, label: data.label };
+        activeScenarioId = null;
+        renderScenarios();
+        await refreshRepoFiles();
+
+        liveIssues = data.live_issues || [];
+        renderLiveIssues();
+        setModalStatus(`✅ Connected ${data.label} (${data.file_count} Python files)!`);
+        setTimeout(() => toggleRepoModal(false), 700);
+      } catch (e) {
+        setModalStatus("❌ " + e.message, true);
+      }
+    }
+
+    function renderLiveIssues() {
+      const box = document.getElementById("live-issues-box");
+      const chips = document.getElementById("gh-issue-chips");
+      if (!liveIssues.length) {
+        box.classList.remove("visible");
+        return;
+      }
+      box.classList.add("visible");
+      chips.innerHTML = liveIssues.map((iss, idx) => `
+        <button class="gh-issue-chip" onclick="loadGitHubIssue(${idx})">
+          #${iss.number}: ${escapeHtml(iss.title.slice(0, 60))}${iss.title.length > 60 ? "..." : ""}
+        </button>
+      `).join("");
+    }
+
+    function loadGitHubIssue(idx) {
+      const iss = liveIssues[idx];
+      if (!iss) return;
+      document.getElementById("issue-title").value = iss.title;
+      document.getElementById("issue-body").value = iss.body;
+      document.getElementById("scenario-hook").textContent = `🔗 Loaded live GitHub Issue #${iss.number} by @${iss.user}`;
+      runTriage();
+    }
+
+    async function connectLocal() {
+      const path = document.getElementById("local-path-input").value.trim();
+      if (!path) return setModalStatus("Please enter a folder path.", true);
+      try {
+        const res = await fetch("/api/repo/local", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ path })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Failed to connect folder");
+
+        activeRepo = { repo_root: data.repo_root, is_custom: data.is_custom, label: data.label };
+        activeScenarioId = null;
+        renderScenarios();
+        document.getElementById("live-issues-box").classList.remove("visible");
+        await refreshRepoFiles();
+        document.getElementById("scenario-hook").textContent = `📂 Connected local repository: ${data.label}`;
+        setModalStatus(`✅ Connected! Found ${data.file_count} Python file(s).`);
+        setTimeout(() => toggleRepoModal(false), 600);
+      } catch (e) {
+        setModalStatus("❌ " + e.message, true);
+      }
+    }
+
+    async function connectPlayground() {
+      const filename = document.getElementById("pg-filename").value.trim();
+      const code = document.getElementById("pg-code").value;
+      try {
+        const res = await fetch("/api/repo/playground", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ filename, code })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Could not save file");
+
+        activeRepo = { repo_root: data.repo_root, is_custom: true, label: data.label };
+        activeScenarioId = null;
+        renderScenarios();
+        document.getElementById("live-issues-box").classList.remove("visible");
+        await refreshRepoFiles();
+
+        const modName = filename.replace(/\.py$/, "");
+        document.getElementById("issue-title").value = `${modName}.withdraw(100, 150) returns a negative balance instead of raising an error`;
+        document.getElementById("issue-body").value = `Steps to reproduce:\n1. Call ${modName}.withdraw(100, 150)\nExpected: Raise ValueError\nActual: Returns negative balance -50`;
+        document.getElementById("scenario-hook").textContent = `✍️ Live Custom Code saved to ${filename}! Click Analyze & Test Issue to verify it live.`;
+        toggleRepoModal(false);
+        runTriage();
+      } catch (e) {
+        setModalStatus("❌ " + e.message, true);
+      }
+    }
+
+    async function resetToDefault() {
+      activeRepo = { repo_root: null, is_custom: false, label: "demo_app/ (Built-in)" };
+      document.getElementById("live-issues-box").classList.remove("visible");
+      await refreshRepoFiles();
+      toggleRepoModal(false);
+      selectScenario("confirmed", true);
+    }
+
+    function populateRepoSelect() {
+      const sel = document.getElementById("repo-select");
+      if (!repoFiles.length) {
+        sel.innerHTML = "<option>No .py files found</option>";
+        document.getElementById("repo-code").textContent = "";
+        return;
+      }
+      sel.innerHTML = repoFiles.map((f, i) => `<option value="${i}">${escapeHtml(f.filename)}</option>`).join("");
+      renderRepoCode();
+    }
+
+    function renderRepoCode() {
+      const idx = document.getElementById("repo-select").value || 0;
+      const file = repoFiles[idx];
+      document.getElementById("repo-code").textContent = file ? file.content : "";
+    }
+
+    async function runTriage() {
+      const title = document.getElementById("issue-title").value.trim();
+      const body = document.getElementById("issue-body").value;
+      if (!title) {
+        alert("Please enter an issue title first.");
+        return;
+      }
+
+      const btn = document.getElementById("run-btn");
+      const loader = document.getElementById("loading-indicator");
+      btn.disabled = true;
+      loader.style.display = "inline";
+
+      try {
+        const res = await fetch("/api/triage", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title,
+            body,
+            repo_root: activeRepo.repo_root,
+            is_custom_repo: activeRepo.is_custom,
+            threshold: parseFloat(document.getElementById("cfg-tau").value),
+            alpha: parseFloat(document.getElementById("cfg-alpha").value),
+            max_retries: parseInt(document.getElementById("cfg-retries").value, 10),
+            api_key: document.getElementById("cfg-apikey").value || null
+          })
+        });
+        const data = await res.json();
+        renderResults(data);
+      } catch (err) {
+        alert("Error running pipeline: " + err.message);
+      } finally {
+        btn.disabled = false;
+        loader.style.display = "none";
+      }
+    }
+
+    function renderResults(data) {
+      const section = document.getElementById("results-section");
+      section.classList.add("visible");
+
+      const story = data.simple_story;
+      const banner = document.getElementById("outcome-banner");
+      banner.className = "outcome-banner tone-" + (story.tone || "blue");
+      document.getElementById("outcome-headline").textContent = story.headline;
+      document.getElementById("outcome-takeaway").textContent = story.takeaway;
+      document.getElementById("outcome-labels").innerHTML = (data.labels || [])
+        .map(l => `<span class="gh-pill">🏷️ ${escapeHtml(l)}</span>`)
+        .join("");
+
+      const phasesGrid = document.getElementById("phases-grid");
+      phasesGrid.innerHTML = story.phases.map(p => {
+        const badgeCls = p.status === "done" ? "badge-done" : (p.status === "stopped" ? "badge-stopped" : "badge-skipped");
+        return `
+          <div class="phase-card status-${p.status}">
+            <div>
+              <div class="phase-head">
+                <span class="phase-step-tag">Step ${p.step} of 5</span>
+                <span class="phase-badge ${badgeCls}">${escapeHtml(p.badge)}</span>
+              </div>
+              <div class="phase-title">${p.icon} ${escapeHtml(p.title)}</div>
+              <div class="phase-text">${escapeHtml(p.plain_text)}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("simple-reply-body").innerHTML = formatSimpleMarkdown(story.simple_reply);
+      renderTechnicalDetails(data);
+    }
+
+    function renderTechnicalDetails(data) {
+      const tech = data.technical;
+      document.getElementById("tech-transitions").textContent = (data.transitions || []).join(" -> ");
+
+      const negSet = new Set(["not", "never", "no", "without", "none", "cannot"]);
+      const tokenChips = (tech.preprocessed.filtered_tokens || []).slice(0, 35)
+        .map(t => `<span class="tok ${negSet.has(t) ? "tok-neg" : ""}">${escapeHtml(t)}</span>`).join("");
+      const lemmaChips = (tech.preprocessed.lemmas || []).slice(0, 35)
+        .map(l => `<span class="tok">${escapeHtml(l)}</span>`).join("");
+
+      document.getElementById("pane-nlp").innerHTML = `
+        <div class="two-col">
+          <div>
+            <strong>Cleaned Narrative Prose</strong>
+            <div class="reply-body" style="margin-top:8px;">${escapeHtml(tech.preprocessed.cleaned_prose || "(empty)")}</div>
+            <div style="margin-top:14px;"><strong>Segmented Stack Trace / Code</strong></div>
+            <pre class="code-box">${escapeHtml(tech.preprocessed.raw_trace || "None detected")}</pre>
+          </div>
+          <div>
+            <strong>Filtered Tokens (Negations Highlighted in Red)</strong>
+            <div class="token-wrap">${tokenChips || "<em>None</em>"}</div>
+            <div style="margin-top:16px;"><strong>Lemmatized Dictionary Base Forms</strong></div>
+            <div class="token-wrap">${lemmaChips || "<em>None</em>"}</div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("pane-schema").innerHTML = `
+        <div style="margin-bottom:10px; font-size:0.86rem; color:var(--text-muted);">
+          Extraction Source: <strong>${escapeHtml(tech.schema.extraction_source)}</strong> &bull;
+          Confidence: <strong>${(tech.schema.confidence_score * 100).toFixed(0)}%</strong>
+        </div>
+        <pre class="code-box">${escapeHtml(JSON.stringify(tech.schema, null, 2))}</pre>
+      `;
+
+      if (tech.duplicates && tech.duplicates.length) {
+        const top = tech.duplicates[0];
+        const rows = tech.duplicates.map(m => `
+          <tr>
+            <td><strong>#${m.issue_id}</strong></td>
+            <td>${escapeHtml(m.title)}</td>
+            <td>${m.lexical_score.toFixed(4)}</td>
+            <td>${m.semantic_score.toFixed(4)}</td>
+            <td><strong>${m.hybrid_score.toFixed(4)}</strong></td>
+            <td>${m.is_duplicate ? "🔴 Duplicate" : "⚪ Unique"}</td>
+          </tr>
+        `).join("");
+
+        document.getElementById("pane-dup").innerHTML = `
+          <div class="two-col" style="margin-bottom:16px;">
+            <div>
+              <strong>Top Match Lexical Score (TF-IDF): ${(top.lexical_score * 100).toFixed(1)}%</strong>
+              <div class="bar-track"><div class="bar-fill" style="width:${(top.lexical_score * 100).toFixed(1)}%"></div></div>
+            </div>
+            <div>
+              <strong>Top Match Semantic Score (MiniLM): ${(top.semantic_score * 100).toFixed(1)}%</strong>
+              <div class="bar-track"><div class="bar-fill" style="width:${(top.semantic_score * 100).toFixed(1)}%"></div></div>
+            </div>
+          </div>
+          <table class="sim-table">
+            <thead>
+              <tr><th>ID</th><th>Past Issue</th><th>Lexical</th><th>Semantic</th><th>Hybrid</th><th>Status</th></tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      } else {
+        document.getElementById("pane-dup").innerHTML = "<p style='color:var(--text-muted);'>Duplicate check skipped (custom external repo or early exit).</p>";
+      }
+
+      if (tech.repro_script) {
+        const er = tech.execution_result || {};
+        const nli = tech.nli_result || {};
+        const logs = `$ python temp_repro.py\n${er.stdout || ""}\n${er.stderr || ""}`.trim();
+        document.getElementById("pane-sandbox").innerHTML = `
+          <div style="margin-bottom:12px; font-size:0.84rem; color:var(--text-muted);">
+            MCP Inspected Files: <strong>${(tech.repo_files || []).join(", ")}</strong>
+          </div>
+          <div class="two-col">
+            <div>
+              <strong>Synthesized Reproduction Script (temp_repro.py)</strong>
+              <pre class="code-box">${escapeHtml(tech.repro_script)}</pre>
+            </div>
+            <div>
+              <strong>Sandbox Terminal Output (Exit: ${er.exit_code} • ${er.execution_time_sec}s)</strong>
+              <pre class="code-box" style="color:#38bdf8;">${escapeHtml(logs)}</pre>
+            </div>
+          </div>
+          <div style="margin-top:16px; padding:14px; border-radius:12px; background:var(--surface-subtle);">
+            <strong>NLI Log-to-Symptom Critic Verdict:</strong>
+            <span style="font-weight:700; color:var(--primary); margin-left:6px;">${escapeHtml(nli.verdict || "N/A")}</span>
+            <p style="margin-top:6px; font-size:0.88rem;">${escapeHtml(nli.explanation || "")}</p>
+          </div>
+        `;
+      } else {
+        document.getElementById("pane-sandbox").innerHTML = "<p style='color:var(--text-muted);'>0 Sandbox runs — resolved in Layer 1 without executing any code.</p>";
+      }
+
+      document.getElementById("pane-comment").innerHTML = `
+        <strong>Generated GitHub Maintainer Comment (Markdown)</strong>
+        <pre class="code-box">${escapeHtml(tech.maintainer_comment)}</pre>
+      `;
+    }
+
+    init();
+  </script>
+</body>
+</html>

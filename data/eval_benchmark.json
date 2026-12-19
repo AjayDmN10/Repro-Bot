@@ -1,0 +1,92 @@
+[
+  {
+    "id": "bench_01",
+    "title": "Claim free prize voucher click here now",
+    "body": "Congratulations you won a free $1000 gift card! Claim your reward now at http://free-crypto-giveaway.fake.com",
+    "ground_truth_category": "spam",
+    "ground_truth_complete": false,
+    "ground_truth_duplicate_of": null,
+    "ground_truth_reproducible": false
+  },
+  {
+    "id": "bench_02",
+    "title": "Low cost loan and lottery investment",
+    "body": "Earn guaranteed 500% returns in 24 hours with our new automated trading bot. Contact telegram @fastcash",
+    "ground_truth_category": "spam",
+    "ground_truth_complete": false,
+    "ground_truth_duplicate_of": null,
+    "ground_truth_reproducible": false
+  },
+  {
+    "id": "bench_03",
+    "title": "Can you explain how to configure the tax rate?",
+    "body": "Hi, where in the codebase do we adjust the default sales tax rate from 5% to 8%? Is there an environment variable or config file?",
+    "ground_truth_category": "question",
+    "ground_truth_complete": false,
+    "ground_truth_duplicate_of": null,
+    "ground_truth_reproducible": false
+  },
+  {
+    "id": "bench_04",
+    "title": "Add support for dark mode in the UI",
+    "body": "It would be great if the user interface had a toggle for dark mode to reduce eye strain during late night triage sessions.",
+    "ground_truth_category": "enhancement",
+    "ground_truth_complete": false,
+    "ground_truth_duplicate_of": null,
+    "ground_truth_reproducible": false
+  },
+  {
+    "id": "bench_05",
+    "title": "The pricing module gives wrong numbers sometimes",
+    "body": "Checkout calculation appears broken. It computes weird figures when discounts are applied on some orders.",
+    "ground_truth_category": "bug",
+    "ground_truth_complete": false,
+    "ground_truth_duplicate_of": null,
+    "ground_truth_reproducible": false
+  },
+  {
+    "id": "bench_06",
+    "title": "Cart checkout turns into a minus balance if coupon exceeds 100 percent",
+    "body": "When a promotional code of 110% is applied at checkout, the cart balance becomes negative instead of capping at zero or raising an invalid discount error.",
+    "ground_truth_category": "bug",
+    "ground_truth_complete": true,
+    "ground_truth_duplicate_of": 102,
+    "ground_truth_reproducible": true
+  },
+  {
+    "id": "bench_07",
+    "title": "Calling calculator.divide(10, 0) crashes with ZeroDivisionError instead of returning None",
+    "body": "Steps to reproduce:\n1. Run `calculator.divide(10, 0)` in Python 3.11\nExpected: Return None or raise an informative CustomMathError\nActual: Crashes immediately with unhandled `ZeroDivisionError: division by zero`.",
+    "ground_truth_category": "bug",
+    "ground_truth_complete": true,
+    "ground_truth_duplicate_of": null,
+    "ground_truth_reproducible": true
+  },
+  {
+    "id": "bench_08",
+    "title": "user_auth.validate_username('alice_99') crashes with KeyError",
+    "body": "When calling user_auth.validate_username('alice_99'), the app crashes with KeyError: 'user_id'. Steps:\n1. import demo_app.user_auth as auth\n2. auth.validate_username('alice_99')\nExpected: returns True\nActual: KeyError: 'user_id'",
+    "ground_truth_category": "bug",
+    "ground_truth_complete": true,
+    "ground_truth_duplicate_of": null,
+    "ground_truth_reproducible": false
+  },
+  {
+    "id": "bench_09",
+    "title": "sanitize_username crashes with AttributeError when username is None",
+    "body": "In user_auth.py, sanitize_username(None) throws `AttributeError: 'NoneType' object has no attribute 'strip'`. It must check for None before calling string methods.",
+    "ground_truth_category": "bug",
+    "ground_truth_complete": true,
+    "ground_truth_duplicate_of": 103,
+    "ground_truth_reproducible": true
+  },
+  {
+    "id": "bench_10",
+    "title": "date_utils.is_leap_year(2000) incorrectly returns False",
+    "body": "Running `date_utils.is_leap_year(2000)` returns False. However, the Gregorian calendar states that century years divisible by 400 are leap years. Expected: True, Actual: False.",
+    "ground_truth_category": "bug",
+    "ground_truth_complete": true,
+    "ground_truth_duplicate_of": null,
+    "ground_truth_reproducible": true
+  }
+]

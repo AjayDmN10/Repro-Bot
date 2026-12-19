@@ -1,0 +1,122 @@
+[
+  {
+    "id": 101,
+    "title": "Floating point precision error in calculator.power for large exponents",
+    "body": "When computing high powers in calculator.py, floating point precision leads to slight variance compared to math.pow.",
+    "category": "enhancement",
+    "status": "resolved",
+    "module": "calculator.py"
+  },
+  {
+    "id": 102,
+    "title": "apply_discount returns negative price when pct > 100",
+    "body": "In pricing.py, apply_discount(price, discount_percent) does not validate whether discount_percent is greater than 100%. When a discount of 120% is applied, it results in a negative final price balance instead of raising a ValueError or bounding to 0.",
+    "category": "bug",
+    "status": "open",
+    "module": "pricing.py"
+  },
+  {
+    "id": 103,
+    "title": "AttributeError in user_auth.sanitize_username when username is None",
+    "body": "Calling sanitize_username(None) crashes with AttributeError: 'NoneType' object has no attribute 'strip'. It should handle None values gracefully.",
+    "category": "bug",
+    "status": "resolved",
+    "module": "user_auth.py"
+  },
+  {
+    "id": 104,
+    "title": "is_leap_year returns False for century leap years like 2000 in date_utils.py",
+    "body": "date_utils.is_leap_year incorrectly assumes all years divisible by 100 are not leap years, missing the 400-year rule where year 2000 should be True.",
+    "category": "bug",
+    "status": "open",
+    "module": "date_utils.py"
+  },
+  {
+    "id": 105,
+    "title": "Support arbitrary matrix multiplications in calculator",
+    "body": "Feature request: Can we add support for 2D matrix multiplication alongside the scalar arithmetic operations?",
+    "category": "enhancement",
+    "status": "resolved",
+    "module": "calculator.py"
+  },
+  {
+    "id": 106,
+    "title": "days_in_month raises ValueError for month numbers outside 1 to 12",
+    "body": "Calling days_in_month(2024, 13) raises ValueError as expected, but the error message does not indicate which argument was out of range.",
+    "category": "enhancement",
+    "status": "resolved",
+    "module": "date_utils.py"
+  },
+  {
+    "id": 107,
+    "title": "pricing.calculate_cart_total fails if items list is empty or contains missing prices",
+    "body": "calculate_cart_total should return 0.0 when items is empty, but item dicts missing the price key default to 0 without warning.",
+    "category": "question",
+    "status": "resolved",
+    "module": "pricing.py"
+  },
+  {
+    "id": 108,
+    "title": "validate_username allows whitespace-only strings after strip",
+    "body": "When a username consists entirely of spaces, sanitize_username strips it to empty string which should immediately return False in validate_username.",
+    "category": "bug",
+    "status": "resolved",
+    "module": "user_auth.py"
+  },
+  {
+    "id": 109,
+    "title": "date_utils.parse_iso_string crashes on empty timestamp",
+    "body": "In date_utils.py, calling parse_iso_string with an empty string raises an unhandled IndexError.",
+    "category": "bug",
+    "status": "open",
+    "module": "date_utils.py"
+  },
+  {
+    "id": 110,
+    "title": "date_utils.days_in_month returns 28 for February on leap years",
+    "body": "In date_utils.py, February has 28 days instead of 29 during leap years if the century check fails.",
+    "category": "bug",
+    "status": "open",
+    "module": "date_utils.py"
+  },
+  {
+    "id": 111,
+    "title": "calculate_discount computes float precision rounding errors on currency",
+    "body": "Discounts on fractional amounts like $19.99 with 15% discount result in floating point imprecision like 2.9985000000000003 instead of rounded cents.",
+    "category": "enhancement",
+    "status": "open",
+    "module": "pricing.py"
+  },
+  {
+    "id": 112,
+    "title": "authenticate_user fails to match hashed passwords with special characters",
+    "body": "Password hashes containing dollar signs or colons are not compared using constant-time comparison in user_auth.py.",
+    "category": "enhancement",
+    "status": "open",
+    "module": "user_auth.py"
+  },
+  {
+    "id": 113,
+    "title": "calculator.multiply overflow with large float values",
+    "body": "Multiplying very large floating point numbers returns inf without raising an OverflowError in calculator.py.",
+    "category": "question",
+    "status": "resolved",
+    "module": "calculator.py"
+  },
+  {
+    "id": 114,
+    "title": "pricing module tax rate calculation adds unexpected surcharge on negative subtotals",
+    "body": "When subtotal is negative due to high discount, the tax rate multiplies the negative value creating a larger negative tax balance.",
+    "category": "bug",
+    "status": "open",
+    "module": "pricing.py"
+  },
+  {
+    "id": 115,
+    "title": "user_auth session token expiration edge case",
+    "body": "Session tokens generated near midnight UTC can fail validation due to timezone offset discrepancies.",
+    "category": "question",
+    "status": "resolved",
+    "module": "user_auth.py"
+  }
+]
